@@ -6,14 +6,14 @@
     <description>Most recent NeverSleep releases.</description>
     <language>en</language>
     <item>
-      <title>Version 0.15.3</title>
-      <pubDate>Mon, 28 Dec 2026 20:37:09 GMT</pubDate>
-      <sparkle:releaseNotesLink>https://github.com/Marcus1571/NeverSleep/releases/tag/v0.15.3</sparkle:releaseNotesLink>
-      <enclosure url="https://github.com/Marcus1571/NeverSleep/releases/download/v0.15.3/NeverSleep-0.15.3.dmg"
-                 sparkle:version="1503"
-                 sparkle:shortVersionString="0.15.3"
-                 sparkle:edSignature="FfSwdcNNXnI1qZ1P9sS0UbEQk4u8ERKiEJ0G+Zzo1GjQKMlopkhaIBQZhl5tGXES61A9FVwTp5gF2MyvdDAAAQ=="
-                 length="1767754"
+      <title>Version 0.15.4</title>
+      <pubDate>Mon, 28 Dec 2026 20:43:19 GMT</pubDate>
+      <sparkle:releaseNotesLink>https://github.com/Marcus1571/NeverSleep/releases/tag/v0.15.4</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/Marcus1571/NeverSleep/releases/download/v0.15.4/NeverSleep-0.15.4.dmg"
+                 sparkle:version="1504"
+                 sparkle:shortVersionString="0.15.4"
+                 sparkle:edSignature="RXV+Q5RSspAOmGlRE6/CzxcuGWK+bkWfyMlGsjj5EuClbCSNHSMJI9HDm5tcGxetIu7cFMFFTR6xZtKKXLBrCw=="
+                 length="1769499"
                  type="application/octet-stream" />
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
     </item>
