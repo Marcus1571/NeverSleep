@@ -2,6 +2,13 @@
 
 All notable changes. Format: Keep a Changelog-ish, versioned per the release sequence in `USER.md`.
 
+## [0.15.2] — 2026-12-28: stuck tooltips go away by themselves
+
+Version bump: patch (bug fix). Bundle version (`Scripts/make-app.sh`) 0.15.1 → 0.15.2 (build 1501 → 1502).
+
+**Fixed (operator report: the Zz icon's tooltip stays on screen and never goes away)**
+- `Sources/NeverSleep/StatusBarController.swift` — **stuck-tooltip watchdog** (`startTooltipWatchdog`, 1 s timer, started in `init`): when the status icon moves away under a still cursor (dotbar pushing or seating icons, a neighbour such as UsageBar changing width), macOS 27 never tells the app the mouse left, and AppKit's tooltip window (`NSToolTipPanel`) stays up indefinitely. Measured live before the fix: a 245×35 tooltip window at tooltip level, owned by NeverSleep, far from its icon. The watchdog hides our visible tooltip panels whenever the cursor is over none of our windows (the status item's own `NSStatusBarWindow` is one of `NSApp.windows`, verified; the About/Preferences windows count too, so their tooltips are untouched while hovered). The private class is matched by name; if Apple renames it the watchdog goes quiet.
+
 ## [0.15.1] — 2026-11-27: no more admin prompt at boot (slow helper ≠ missing helper)
 
 Version bump: patch (bug fix). Bundle version (`Scripts/make-app.sh`) 0.15.0 → 0.15.1 (build 1500 → 1501).
