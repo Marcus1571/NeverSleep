@@ -2,6 +2,14 @@
 
 All notable changes. Format: Keep a Changelog-ish, versioned per the release sequence in `USER.md`.
 
+## [0.15.3] — 2026-12-28: owner-drawn status tooltip (syrtis port)
+
+Version bump: patch (bug fix). Bundle version (`Scripts/make-app.sh`) 0.15.2 → 0.15.3 (build 1502 → 1503).
+
+**Fixed (follow-up to 0.15.2: the measured fix replaces the watchdog)**
+- `Sources/NeverSleep/StatusItemTooltip.swift` (new) — port of syrtis's `StatusItemTooltip` (github.com/Nanako0129/syrtis PR #641, MIT, credit in the file header). The stuck tooltip is a known **macOS 27 AppKit regression** across many apps (Apple Developer Forums threads 856187 / 836113): AppKit shows a pending tooltip wherever the pointer went, without checking it is still over the view, and never removes it when the exit event is missing. The tooltip is now an owner-drawn tooltip rect (`addToolTip(_:owner:userData:)`): its text is asked for at display time and is `""` (nothing shown) once the pointer has left; while it is up, a 0.25 s timer removes it as soon as the pointer leaves the status item's window. syrtis measured 10/10 stranded with plain `toolTip`, 0/10 with this. Syrtis's own self-test (7 checks) passes against the adapted file.
+- `Sources/NeverSleep/StatusBarController.swift` — uses `StatusItemTooltip` instead of `button.toolTip`; the 0.15.2 watchdog (`startTooltipWatchdog`) is removed. It had a flaw: `NSRect.contains` treats a pointer pressed against the top screen edge as outside the icon, so it could hide a legitimate tooltip there (`NSMouseInRect` in the port handles it).
+
 ## [0.15.2] — 2026-12-28: stuck tooltips go away by themselves
 
 Version bump: patch (bug fix). Bundle version (`Scripts/make-app.sh`) 0.15.1 → 0.15.2 (build 1501 → 1502).
