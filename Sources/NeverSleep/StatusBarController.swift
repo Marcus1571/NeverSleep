@@ -16,7 +16,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private var externallySuppressed: Bool = false
     private var active: Bool = false
     private var powerSource: PowerSource = .unknown
-    private var tooltipWatchdog: Timer?
+    // Owner-drawn so it cannot get stuck on screen (macOS 27 regression, see StatusItemTooltip).
+    private lazy var tooltip: StatusItemTooltip? = statusItem.button.map { StatusItemTooltip(view: $0) }
 
     init(settings: SettingsStore,
          onToggle: @escaping (Bool) -> Void,
@@ -41,25 +42,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.delegate = self
         renderIcon(active: false)
         rebuildMenu()   // read-only path never calls update(); menu must still have Quit
-        startTooltipWatchdog()
     }
 
-    /// Stuck-tooltip watchdog. macOS 27 can leave a status-item tooltip on screen for good when the
-    /// icon moves away under a still cursor (dotbar pushing/seating icons, a neighbour changing width):
-    /// AppKit never sees the mouse leave. Once a second, our visible tooltip panels are hidden while
-    /// the cursor is over none of our windows (the status item's window is one of NSApp.windows).
-    private func startTooltipWatchdog() {
-        let t = Timer(timeInterval: 1, repeats: true) { _ in
-            let p = NSEvent.mouseLocation
-            // shortcut: matches AppKit's private NSToolTipPanel by name; if Apple renames it, stuck tips return.
-            let isTip = { (w: NSWindow) in String(describing: type(of: w)).contains("ToolTip") }
-            let wins = NSApp.windows.filter { $0.isVisible }
-            guard !wins.contains(where: { !isTip($0) && $0.frame.contains(p) }) else { return }
-            wins.filter(isTip).forEach { $0.orderOut(nil) }
-        }
-        RunLoop.main.add(t, forMode: .common)
-        tooltipWatchdog = t
-    }
 
     func update(powerSource: PowerSource, active: Bool) {
         self.powerSource = powerSource
@@ -106,7 +90,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             img = tinted
         }
         statusItem.button?.image = img
-        statusItem.button?.toolTip = effective
+        tooltip?.text = effective
             ? "NeverSleep: awake with lid closed (\(powerSource.rawValue)) — double-click to toggle · right-click for menu"
             : "NeverSleep: normal sleep — double-click to keep awake · right-click for menu"
     }
