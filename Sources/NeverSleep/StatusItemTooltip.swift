@@ -19,6 +19,7 @@ final class StatusItemTooltip: NSObject, NSViewToolTipOwner {
     private weak var view: NSView?
     private let isPointerOver: (NSView) -> Bool
     private var tag: NSView.ToolTipTag?
+    private var installedRect: NSRect = .zero
     private var frameObserver: NSObjectProtocol?
     private var pointerWatch: Timer?
 
@@ -34,11 +35,16 @@ final class StatusItemTooltip: NSObject, NSViewToolTipOwner {
         self.view = view
         self.isPointerOver = isPointerOver
         super.init()
-        // A tooltip rect is fixed, unlike `toolTip`, and the item's width can change.
+        // A tooltip rect is fixed, unlike `toolTip`, and the item's width can change. Only a real
+        // size change re-installs: an icon swapped at 33 Hz (DiskLED-plus) posts frame notifications
+        // with unchanged bounds, and re-installing would take a hovered tooltip down.
         view.postsFrameChangedNotifications = true
         frameObserver = NotificationCenter.default.addObserver(
             forName: NSView.frameDidChangeNotification, object: view, queue: .main
-        ) { [weak self] _ in self?.reinstall() }
+        ) { [weak self] _ in
+            guard let self, let view = self.view, view.bounds != self.installedRect else { return }
+            self.reinstall()
+        }
     }
 
     /// AppKit does not retain a tooltip owner: call before dropping this.
@@ -75,6 +81,7 @@ final class StatusItemTooltip: NSObject, NSViewToolTipOwner {
         if let tag { view?.removeToolTip(tag) }
         tag = nil
         guard text != nil, let view else { return }
+        installedRect = view.bounds
         tag = view.addToolTip(view.bounds, owner: self, userData: nil)
     }
 

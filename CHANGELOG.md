@@ -2,6 +2,13 @@
 
 All notable changes. Format: Keep a Changelog-ish, versioned per the release sequence in `USER.md`.
 
+## [0.15.4] — 2026-12-28: tooltip re-installs only on a real size change
+
+Version bump: patch (bug fix). Bundle version (`Scripts/make-app.sh`) 0.15.3 → 0.15.4 (build 1503 → 1504).
+
+**Fixed**
+- `Sources/NeverSleep/StatusItemTooltip.swift` — the frame-change observer re-installed the tooltip rect on *every* `frameDidChange` notification. DiskLED-plus swaps its icon image on every LED change (up to 33 Hz), which posts frame notifications with unchanged bounds, and each re-install took the hovered tooltip down: measured live on 0.12.3, the tooltip showed at 2.5 s and was gone at 4 s while the pointer rested on the icon. It now re-installs only when the bounds really change (`installedRect`). Self-test extended to 9 checks (unchanged bounds keep a shown tooltip; a real size change re-installs), all pass. Live (local build): the tooltip stays up 3/3 rests on the icon, and a brief pass over the icon leaves nothing on screen. A pointer at y = 0/1 shows no tooltip, the same as the previous plain-`toolTip` build (the icon starts at y = 3). NeverSleep changes its icon only on state changes, so it was barely affected; the file stays identical to diskled-plus's copy.
+
 ## [0.15.3] — 2026-12-28: owner-drawn status tooltip (syrtis port)
 
 Version bump: patch (bug fix). Bundle version (`Scripts/make-app.sh`) 0.15.2 → 0.15.3 (build 1502 → 1503).
